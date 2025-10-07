@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Крым: Севастополь — Ялта — Алупка | 3 дня, 12 точек</title>
+  <meta name="description" content="Историко-культурный маршрут по Республике Крым: Севастополь — Ялта — Алупка. 12 точек: античность, оборона, дворцы, природа."/>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="" crossorigin=""/>
+  <style>
+    :root{
+      --bg:#fff;--text:#14324a;--muted:#5b7083;--accent:#1f6feb;--brand:#0b4d6d;
+      --history:#2C5282;--memorial:#C53030;--strategy:#38A169;--economy:#D69E2E;
+      --culture:#805AD5;--nature:#38B2AC;--evening:#E53E3E;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.55}
+    a{color:var(--accent);text-decoration:none}
+    .container{max-width:1080px;margin:0 auto;padding:0 20px}
+    .navbar{position:sticky;top:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.06);z-index:1000}
+    .nav-wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0}
+    .brand{font-weight:700;color:var(--brand)}
+    .menu{display:flex;gap:16px;flex-wrap:wrap}
+    .menu a{padding:8px 10px;border-radius:8px}
+    .menu a:hover{background:#f2f4f7}
+    .hero{padding:56px 0 28px;background:linear-gradient(180deg,#f6fbff 0%,#ffffff 100%)}
+    .hero h1{font-size:clamp(22px,3.6vw,36px);margin:0 0 6px}
+    .hero p{color:var(--muted);margin:6px 0}
+    .cta{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;border:1px solid #d0d7de;color:#0b4d6d;background:#fff}
+    .btn.primary{background:#0b4d6d;color:#fff;border-color:#0b4d6d}
+    .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px}
+    @media (max-width:960px){.grid{grid-template-columns:1fr}}
+    #map{width:100%;height:420px;border-radius:14px;box-shadow:0 8px 24px rgba(2, 32, 71, .08);border:1px solid #e6edf3}
+    .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#334e68;background:#f7fafc;border:1px solid #e6edf3;border-radius:999px;padding:6px 10px}
+    .dot{width:10px;height:10px;border-radius:50%}
+    section{padding:24px 0}
+    h2{font-size:clamp(18px,2.6vw,26px);margin:8px 0 10px}
+    .card{border:1px solid #e6edf3;border-radius:12px;padding:16px;margin:10px 0;box-shadow:0 4px 12px rgba(2,32,71,.04)}
+    .point{scroll-margin-top:70px}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+    .tag{font-size:12px;padding:4px 8px;border-radius:999px;color:#fff}
+    .tag.history{background:var(--history)} .tag.memorial{background:var(--memorial)}
+    .tag.strategy{background:var(--strategy)} .tag.economy{background:var(--economy)}
+    .tag.culture{background:var(--culture)} .tag.nature{background:var(--nature)}
+    .tag.evening{background:var(--evening)}
+    details{background:#f8fafc;border:1px solid #e6edf3;border-radius:10px;padding:10px 12px}
+    summary{cursor:pointer;font-weight:600;color:#0b4d6d}
+    .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+    .ph{aspect-ratio:16/10;background:#edf2f7;border:1px dashed #cbd5e0;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:12px}
+    footer{padding:28px 0;color:#5b7083}
+    .note{font-size:12px;color:#5b7083}
+    .cards-compact{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media (max-width:720px){.cards-compact{grid-template-columns:1fr}}
+    .go-top{position:fixed;right:18px;bottom:18px;background:#0b4d6d;color:#fff;border:none;border-radius:999px;padding:10px 12px;cursor:pointer;box-shadow:0 10px 20px rgba(11,77,109,.25)}
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-wrap">
+      <div class="brand">Крымская сказка</div>
+      <nav class="menu">
+        <a href="#home">Главная</a>
+        <a href="#about">О маршруте</a>
+        <a href="#map-sec">Карта</a>
+        <a href="#points">Точки</a>
+        <a href="#sources">Источники</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <div class="container grid">
+        <div>
+          <h1>Историко‑культурный маршрут: Севастополь — Ялта — Алупка</h1>
+          <p>3 дня, 12 точек: античность, оборона, дворцы, ботсад, канатная дорога и панорамы Ай‑Петри. Тексты адаптированы, без прямых заимствований.</p>
+          <div class="cta">
+            <a class="btn primary" href="#map-sec">Открыть карту</a>
+            <a class="btn" href="#points">Начать маршрут</a>
+          </div>
+          <p class="note">Формат: мобильный лонгрид; авто + пешком; вечерние обзорные точки.</p>
+        </div>
+        <div>
+          <div id="map"></div>
+          <div class="legend" aria-label="Легенда меток">
+            <span class="chip"><span class="dot" style="background:var(--history)"></span>История</span>
+            <span class="chip"><span class="dot" style="background:var(--memorial)"></span>Мемориал</span>
+            <span class="chip"><span class="dot" style="background:var(--strategy)"></span>Стратегия</span>
+            <span class="chip"><span class="dot" style="background:var(--economy)"></span>Экономика</span>
+            <span class="chip"><span class="dot" style="background:var(--culture)"></span>Культура</span>
+            <span class="chip"><span class="dot" style="background:var(--nature)"></span>Природа</span>
+            <span class="chip"><span class="dot" style="background:var(--evening)"></span>Вечер</span>
+          </div>
+          <p class="note">Карта: Leaflet + OpenStreetMap с обязательной атрибуцией.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="container">
+      <h2>О маршруте</h2>
+      <div class="card">
+        <p>Маршрут спланирован структурно: День 1 — Севастополь (античность → оборона → холодная война); День 2 — Ялта (имперские резиденции, символы ЮБК, ботсад); День 3 — Алупка и Ай‑Петри (дворец → канатка → плато → нижний парк). Тексты адаптированы, без прямых заимствований; редкие сведения отмечены в «Фактах к проверке».</p>
+        <div class="meta">
+          <span class="tag history">История</span>
+          <span class="tag memorial">Мемориал</span>
+          <span class="tag strategy">Стратегия</span>
+          <span class="tag economy">Экономика</span>
+          <span class="tag culture">Культура</span>
+          <span class="tag nature">Природа</span>
+          <span class="tag evening">Вечер</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="map-sec" class="container">
+      <h2>Карта маршрута</h2>
+      <div id="map2" style="width:100%;height:420px;border:1px solid #e6edf3;border-radius:14px"></div>
+      <p class="note">Советы: использовать авто‑парковки у музеев; на Ай‑Петри — одежда по погоде, безопасные тропы.</p>
+    </section>
+
+    <section id="points" class="container">
+      <h2>Точки маршрута (12)</h2>
+
+      <!-- 1 -->
+      <article id="pt1" class="point card">
+        <h3>1. Херсонес Таврический (ЮНЕСКО)</h3>
+        <div class="meta">
+          <span class="tag history">История</span>
+          <span class="tag economy">Экономика</span>
+        </div>
+        <p><strong>Аннотация:</strong> Античный город и хора, объект Всемирного наследия, формирующий контекст античной колонизации и торговли Причерноморья.</p>
+        <p>Херсонес Таврический — античный полис на берегу Гераклейского полуострова, включающий городище и систему сельской хори, отражающую планировку, аграрные практики и торговые сети классической и эллинистической эпохи. Комплекс позволяет рассматривать динамику урбанистики и портовой инфраструктуры, а также римское влияние по остаткам терм и фортификаций. Значение для истории Крыма проявляется в устойчивости земельных делений хори и стратиграфии культурных слоёв, фиксирующих смену политических и экономических режимов. В маршруте точка открывает линию «от античности к новому времени», связывая торговлю, религиозные практики и фортификацию, задавая переход к оборонительным и мемориальным точкам Севастополя.</p>
+        <details><summary>Факты к проверке</summary>
+          <ul>
+            <li>Год включения в Список всемирного наследия.</li>
+            <li>Ключевые элементы ценности: планировка, хора, остатки римского периода.</li>
+            <li>Наличие римских терм и интерпретации археологов.</li>
+          </ul>
+        </details>
+        <div class="gallery">
+          <div class="ph"><img src="https://avatars.dzeninfra.ru/get-zen_doc/171120/pub_64e283651d913f68bbed8413_64e2a4dc76e43274efac13ff/scale_1200" width="300" height="200"></div>
+          <div class="ph"><img src="https://ipilgrim.ru/wp-content/uploads/2016/08/Shema-obektov-v-Hersonese.jpg" width="300" height="200"></div>
+          <div class="ph"><img src="https://avatars.dzeninfra.ru/get-zen_doc/173924/pub_5b0e6a5a55bd238338cea16f_5b0e6abb2f578cd2b9b22025/scale_1200" height="180"></div>
+        </div>
+      </article>
+
+      <!-- 2 -->
+      <article id="pt2" class="point card">
+        <h3>2. Панорама «Оборона Севастополя 1854–1855»</h3>
+        <div class="meta"><span class="tag memorial">Мемориал</span><span class="tag history">История</span></div>
+        <p><strong>Аннотация:</strong> Батальная панорама Крымской войны; фокус — штурм Малахова кургана 6 июня 1855 года.</p>
+        <p>Музей‑панорама посвящён Крымской войне и 349‑дневной обороне Севастополя; центральный мотив — отражение штурма Малахова кургана. Полотно Франца Рубо с предметным передним планом создаёт эффект присутствия и служит мемориалом героизма защитников, связывая художественный нарратив с исторической реконструкцией. Архитектура музея усиливает символику места памяти; сопутствующие витрины раскрывают логистику обороны и городскую жизнь в осаде. Для маршрута панорама — ключ к пониманию стратегического значения базы Черноморского флота и переход к мемориальным пространствам XX века.</p>
+        <details><summary>Факты к проверке</summary>
+          <ul>
+            <li>Дата открытия панорамы к 50‑летию обороны.</li>
+            <li>Размер полотна и устройство предметного плана.</li>
+            <li>Датировка штурма Малахова кургана.</li>
+          </ul>
+        </details>
+        <div class="gallery"><div class="ph"><img src="https://avatars.dzeninfra.ru/get-zen_doc/3927246/pub_6063a9157f1b9b454ea2f7d4_612ab0d39f19a00797552313/scale_1200" width="300" height="200"></div><div class="ph"><img src="https://i.pinimg.com/originals/a1/7d/a6/a17da654e5b6377b5451b499f50db415.jpg" width="300" height="200"></div><div class="ph"><img src="https://www.gpntb.ru/win/inter-events/crimea2009/eng/imeks/Image87.jpg" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 3 -->
+      <article id="pt3" class="point card">
+        <h3>3. Мемориальный комплекс «Сапун‑гора»</h3>
+        <div class="meta"><span class="tag memorial">Мемориал</span></div>
+        <p><strong>Аннотация:</strong> Ключевой рубеж боёв 1944 года, диорама штурма, открытая экспозиция техники и панорамы долины.</p>
+        <p>Сапун‑гора — высота на подступах к Севастополю, где 7 мая 1944 года штурм стал решающим для освобождения города в ходе Крымской операции. Диорама фиксирует кульминационный момент девятичасового штурма, мемориальные стены увековечивают части и героев. На открытых площадках представлены образцы техники и трофейная артиллерия; обзор на Балаклавскую долину помогает представить оперативную обстановку. Комплекс переводит линию памяти от художественного образа Крымской войны к исторической памяти Великой Отечественной.</p>
+        <details><summary>Факты к проверке</summary><ul><li>Дата штурма и размеры диорамы.</li><li>Состав мемориальных объектов.</li><li>Ключевые эпизоды боёв на высоте.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://avatars.dzeninfra.ru/get-zen_doc/271828/pub_680df7feb314dd233fc95092_680df93fc11f387ebffaa3f4/scale_1200" width="300" height="200"></div><div class="ph"><img src="https://avatars.mds.yandex.net/i?id=f7d1299f46bc2c16a9476a6c95c9f389_l-12472486-images-thumbs&n=13" width="300" height="200"></div><div class="ph"><img src="https://yalta-ex.com/wp-content/uploads/2018/02/e83b8ffb5e6b72bc722f87870654e6c7.jpg" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 4 -->
+      <article id="pt4" class="point card">
+        <h3>4. Балаклавский музей подводных лодок</h3>
+        <div class="meta"><span class="tag strategy">Стратегия</span><span class="tag history">История</span></div>
+        <p><strong>Аннотация:</strong> Подземный комплекс секретной базы подлодок периода Холодной войны в штольнях мыса Таврос.</p>
+        <p>Музей расположен в туннелях бывшего завода 825 ГТС и объектах хранения, где в 1950–1960‑е годы выполнялись ремонт, снабжение и скрытое перемещение подлодок через сквозной канал. Конфигурация бухты и маскировка входов обеспечивали скрытность и стойкость инфраструктуры. Сегодня маршруты по галереям показывают технологии обслуживания флота и оборонную логистику, соединяя стратегическое наследие с музейной экспозицией и набережной Балаклавы как вечерней прогулочной зоной.</p>
+        <details><summary>Факты к проверке</summary><ul><li>Назначение 825 ГТС и конфигурация канала.</li><li>Датировки закрытого статуса Балаклавы.</li><li>Функции объектов и инфраструктуры.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://media.kupo.la/thumbor/unsafe/preset/orig/images/2021/6/9/1623245850-ffce4528-c9c8-489c-abb5-648e98ecbf5c-baza-podvodnyh-lodok-balaklava1.jpg" width="300" height="200"></div><div class="ph"><img src="https://avatars.dzeninfra.ru/get-zen_doc/1594475/pub_5d4a4d9af8ea6700aece5883_5d4a4dbb9f272100ad3e38e1/scale_1200" width="300" height="200"></div><div class="ph"><img src="https://upload.wikimedia.org/wikipedia/commons/d/da/Crimea._Naval_museum_complex_Balaklava._Submarine_S-49_of_project_633RV_P9151183_2600.jpg" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 5 -->
+      <article id="pt5" class="point card">
+        <h3>5. Ливадийский дворец</h3>
+        <div class="meta"><span class="tag culture">Культура</span><span class="tag history">История</span></div>
+        <p><strong>Аннотация:</strong> Императорская резиденция и место Ялтинской конференции 1945 года.</p>
+        <p>Ливадийский дворец объединяет функции резиденции конца имперского периода и площадки ключевых переговоров 1945 года, формируя двойную историко‑политическую значимость. Архитектурный образ и парковые композиции иллюстрируют репрезентативность южнобережных резиденций, а экспозиции раскрывают династический быт и контекст союзнических договорённостей Второй мировой. В маршруте дворец служит узлом памяти между имперским и современным нарративами, подготавливая переход к символу ЮБК и ботаническим коллекциям региона.</p>
+        <details><summary>Факты к проверке</summary><ul><li>Роль дворца в 1945 году.</li><li>Музейный статус и экспозиции.</li><li>Особенности парка и ансамбля.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Лівадійський_палацовий_комплекс7.jpg/1598px-Лівадійський_палацовий_комплекс7.jpg" width="325" height="190"></div><div class="ph"><img src="https://avatars.dzeninfra.ru/get-zen_doc/271828/pub_65bb9ac395d04b0c684d8f77_65bba24ab3cbbf1f5b7cb5c9/scale_1200" width="300" height="200"></div><div class="ph"><img src="https://azovsky.ru/uploads/images/articles/livdv13072018-02-big-n.jpg" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 6 -->
+      <article id="pt6" class="point card">
+        <h3>6. Ласточкино гнездо (Гаспра)</h3>
+        <div class="meta"><span class="tag culture">Культура</span><span class="tag nature">Природа</span></div>
+        <p><strong>Аннотация:</strong> Неоготический силуэт на 40‑метровой скале — символ Южнобережья.</p>
+        <p>Ласточкино гнездо — знаковый силуэтный объект, где романтическая архитектура соединена с драматическим ландшафтом отвесной скалы. Точка выступает визуальным мостом между дворцовыми резиденциями и природными панорамами, а её иконографический статус сформировал туристическую идентичность побережья. В маршруте используется как видовая и фототочка с кратким историческим комментарием, уравновешивающая насыщенные музейные блоки дня.</p>
+        <details><summary>Факты к проверке</summary><ul><li>Высота скалы и локализация.</li><li>Статус символа ЮБК.</li><li>Безопасные смотровые площадки.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://images.fotoshkola.net/system/photo/0138/6723/image-normal.jpg" width="300" height="200"></div><div class="ph"><img src="https://cdnn1.img.crimea.ria.ru/img/110736/76/1107367643_0:0:3001:1688_2072x0_60_0_0_d59e69191bf1a3ec5fb72bcdc8dfa28b.jpg" width="300" height="200"></div><div class="ph"><img src="https://avatars.dzeninfra.ru/get-zen_doc/271828/pub_65b93537b15a335e5a861a56_65b93ca07074e11390ec1981/scale_1200" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 7 -->
+      <article id="pt7" class="point card">
+        <h3>7. Никитский ботанический сад</h3>
+        <div class="meta"><span class="tag nature">Природа</span><span class="tag economy">Экономика</span></div>
+        <p><strong>Аннотация:</strong> Научный ботсад ЮБК: интродукция растений и сезонные экспозиции.</p>
+        <p>Никитский ботанический сад — научно‑исследовательский и экспозиционный центр, где коллекции открытого грунта и оранжерей демонстрируют интродукцию и селекцию для субтропических условий. Институциональная роль сада проявляется в научной деятельности и просветительских программах, поддерживающих экономику садоводства и туризма через сезонные выставки и демонстрационные маршруты. В маршруте ботсад — «естественно‑научный» блок, позволяющий чередовать музейную нагрузку и прогулочные форматы.</p>
+        <details><summary>Факты к проверке</summary><ul><li>Исторический статус учреждения.</li><li>Сезонность экспозиций.</li><li>Роль в экономике туризма и садоводства.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://i.pinimg.com/originals/10/84/89/10848992dc8d20ba16dcc6e48374e1f6.png" width="300" height="200"></div><div class="ph"><img src="https://avatars.dzeninfra.ru/get-zen_doc/271828/pub_67826db28a333712260bb1d2_678270aaca505531c1c6ebf3/scale_1200" width="300" height="200"></div><div class="ph"><img src="https://i.pinimg.com/originals/63/19/b1/6319b1823b2bba3e89ce8545ea27a78e.jpg" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 8 -->
+      <article id="pt8" class="point card">
+        <h3>8. Массандровский дворец</h3>
+        <div class="meta"><span class="tag culture">Культура</span></div>
+        <p><strong>Аннотация:</strong> Камерная резиденция с экспозициями и террасными парками.</p>
+        <p>Массандровский дворец — камерный дворцово‑парковый ансамбль с экспозициями, раскрывающими придворный быт и эстетические предпочтения конца XIX — начала XX века. Визуальный образ и террасные парки формируют цепочку «дворцы ЮБК», выстраивая линию развития курортного побережья и культурной репрезентации власти. Точка завершает ялтинский день, сохраняя баланс между музейной информацией и прогулками.</p>
+        <details><summary>Факты к проверке</summary><ul><li>Экспозиционные акценты.</li><li>Парковая террасность.</li><li>Исторический контекст резиденции.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://extraguide.ru/images/sp/a64e699b2b542ae6b943d8ccbf9d6d82efa94c0a.jpg" width="300" height="200"></div><div class="ph"><img src="https://s00.yaplakal.com/pics/pics_preview/6/2/7/11462726.jpg" width="300" height="200"></div><div class="ph"><img src="https://www.crimeantatars.club/wp-content/uploads/2016/11/park-massandra-2.jpg" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 9 -->
+      <article id="pt9" class="point card">
+        <h3>9. Воронцовский дворец и парк (Алупка)</h3>
+        <div class="meta"><span class="tag culture">Культура</span><span class="tag nature">Природа</span></div>
+        <p><strong>Аннотация:</strong> Крупнейший ансамбль у подножия Ай‑Петри; синтез стилей и мощный ландшафт.</p>
+        <p>Алупкинский дворцово‑парковый комплекс — масштабная резиденция с синтезом архитектурных мотивов и богатой парковой структурой, где рельеф, море и горы формируют «сценический план» ансамбля. Музейная деятельность поддерживает сохранение интерьеров и маршрутов, делая объект стержнем третьего дня. Ансамбль показывает, как эстетика дворца интегрирована в природный амфитеатр склона, формируя уникальные композиции и визуальные коридоры.</p>
+        <details><summary>Факты к проверке</summary><ul><li>Музейный статус/режим.</li><li>Парк и визуальные связи с Ай‑Петри.</li><li>Роль в логике дня.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://c-eho.info/wp-content/uploads/2022/09/1-3.jpg" width="300" height="200"></div><div class="ph"><img src="https://avatars.mds.yandex.net/get-altay/2359468/2a00000172032b33ca72fda1b15077d35f8e/orig" width="300" height="200"></div><div class="ph"><img src="https://avatars.dzeninfra.ru/get-zen_doc/271828/pub_67263f1ce272e9055647d2f5_6728915c107b09618d8927d3/scale_1200" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 10 -->
+      <article id="pt10" class="point card">
+        <h3>10. Канатная дорога Мисхор—Ай‑Петри</h3>
+        <div class="meta"><span class="tag nature">Природа</span><span class="tag economy">Экономика</span></div>
+        <p><strong>Аннотация:</strong> Быстрый подъём из прибрежной зоны в горный ландшафт с видовыми пролётами.</p>
+        <p>Канатная дорога связывает Мисхор и верхнюю станцию у плато Ай‑Петри, предлагая короткий, но выразительный по смене ландшафтов путь. Техническая трассировка и панорамы Южного берега делают подъём частью экскурсионного опыта. После Воронцовского комплекса это минимизирует переезды и выделяет «вершинный» блок дня.</p>
+        <details><summary>Факты к проверке</summary><ul><li>Протяжённость/схема линии.</li><li>Видовые пролёты.</li><li>Связь с логистикой дня.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://s.poembook.ru/theme/8f/44/bd/b0e3cf6524b87c794034b76b51f16829ce81fe2a.jpeg" width="300" height="200"></div><div class="ph"><img src="https://i.pinimg.com/originals/70/91/a6/7091a6715a9a9ef63e47694ed42a5f4e.jpg" width="300" height="200"></div><div class="ph"><img src="https://i.pinimg.com/originals/7a/da/eb/7adaeb4c70faa3a56e1eb263b3d9ae7a.jpg" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 11 -->
+      <article id="pt11" class="point card">
+        <h3>11. Плато Ай‑Петри: обзорные точки</h3>
+        <div class="meta"><span class="tag nature">Природа</span><span class="tag evening">Вечер</span></div>
+        <p><strong>Аннотация:</strong> Панорамы ЮБК, кульминация третьего дня.</p>
+        <p>Плато Ай‑Петри — финальный природный акцент маршрута. Обзорные точки дают круговые панорамы береговой линии, горных отрогов и прибрежных поселений, подчёркивая природно‑климатический ресурс и роль в туристической экономике. Безопасные тропы позволяют варьировать длительность пребывания и фото‑паузы перед возвращением к паркам Алупки.</p>
+        <details><summary>Факты к проверке</summary><ul><li>Локации смотровых и безопасность троп.</li><li>Видовые направления.</li><li>Логика «вершинного» блока.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://ai-petri.com/forum/uploads/monthly_2019_11/large.1443722370_----2019-2.jpg.a28a190f988e1ec443d33a2d2f46687d.jpg" width="300" height="200"></div><div class="ph"><img src="https://avatars.mds.yandex.net/i?id=f7e2722a2ce7be777f0d30c5872c1900_l-5194260-images-thumbs&n=13" width="300" height="200"></div><div class="ph"><img src="https://avatars.mds.yandex.net/i?id=57eeac7cf84a92047e22c42e7dd630a9_l-4081108-images-thumbs&n=13" width="300" height="200"></div></div>
+      </article>
+
+      <!-- 12 -->
+      <article id="pt12" class="point card">
+        <h3>12. Нижний парк Воронцовского дворца</h3>
+        <div class="meta"><span class="tag culture">Культура</span><span class="tag evening">Вечер</span></div>
+        <p><strong>Аннотация:</strong> Приморские террасы и «каскады» ландшафта — финальная пауза дня.</p>
+        <p>Нижний парк — приморские террасы и маршруты, завершающие день спокойной прогулкой и визуально возвращающие с плато к дворцовому окружению. Сочетание зелёных залов и видов на море уместно для вечерней паузы перед возвращением; точка поддерживает симметрию дня: «дворец — вершина — парк».</p>
+        <details><summary>Факты к проверке</summary><ul><li>Состав парка и выходы к морю.</li><li>Роль в логике дня.</li><li>Историко‑культурные элементы нижнего яруса.</li></ul></details>
+        <div class="gallery"><div class="ph"><img src="https://static.daru-dar.org/s1024/00/01/1f/ea/1fea9769a18cf615560e83e81c7fb4c7.jpg" width="300" height="200"></div><div class="ph"><img src="https://media.kupo.la/thumbor/unsafe/preset/orig/images/2022/6/16/8d6bec9a-1d88-4fbd-a366-c2dc7fc1089b.jpg" width="300" height="200"></div><div class="ph"><img src="https://zebra.tours/picture_gallery/7/74/hor_1200_ngePbYP2_vorontsovskiy_dvorets_6.jpg" width="300" height="200"></div></div>
+      </article>
+    </section>
+
+    <section id="sources" class="container">
+      <h2>Источники и атрибуция</h2>
+      <div class="cards-compact">
+        <div class="card">
+          <h4>История и объекты</h4>
+          <ul>
+            <li>UNESCO: Ancient City of Tauric Chersonese and its Chora (описание ценности и критериев). Тексты адаптированы.</li>
+            <li>Ливадийский дворец, Воронцовский комплекс, Массандра — музейные/региональные профили. Тексты адаптированы.</li>
+            <li>Севастопольские мемориалы: панорама, Сапун‑гора, Балаклава — региональные справочники. Тексты адаптированы.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>Участники проекта:</h4>
+          <p>Крым. Маршрут — Ле Нгуен Тханг и Николаев Григорий; пометка «адаптировано» при редактировании.</p>
+          <p class="note">Карта: © OpenStreetMap contributors (обязательная атрибуция).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>© Учебный проект. Адаптировано, без прямых заимствований. Маршрут рассчитан на мобильное использование и офлайн‑памятку.</p>
+    </div>
+  </footer>
+
+  <button class="go-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Вверх">↑</button>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="" crossorigin=""></script>
+  <script>
+    // Координаты ключевых точек
+    const points = [
+      {id:1, name:"Херсонес Таврический", coords:[44.6098,33.4934], href:"#pt1", tags:["История","Экономика"]},
+      {id:2, name:"Панорама Оборона Севастополя", coords:[44.6023,33.5201], href:"#pt2", tags:["Мемориал","История"]},
+      {id:3, name:"Сапун‑гора", coords:[44.5571,33.5857], href:"#pt3", tags:["Мемориал"]},
+      {id:4, name:"Балаклавский музей подлодок", coords:[44.5033,33.6000], href:"#pt4", tags:["Стратегия","История"]},
+      {id:5, name:"Ливадийский дворец", coords:[44.4678,34.1432], href:"#pt5", tags:["Культура","История"]},
+      {id:6, name:"Ласточкино гнездо", coords:[44.4309,34.1285], href:"#pt6", tags:["Культура","Природа"]},
+      {id:7, name:"Никитский ботанический сад", coords:[44.5097,34.2397], href:"#pt7", tags:["Природа","Экономика"]},
+      {id:8, name:"Массандровский дворец", coords:[44.5167,34.2000], href:"#pt8", tags:["Культура"]},
+      {id:9, name:"Воронцовский дворец и парк", coords:[44.4197,34.0553], href:"#pt9", tags:["Культура","Природа"]},
+      {id:10, name:"Канатная дорога Мисхор—Ай‑Петри", coords:[44.4297,34.0897], href:"#pt10", tags:["Природа","Экономика"]},
+      {id:11, name:"Плато Ай‑Петри", coords:[44.4528,34.0597], href:"#pt11", tags:["Природа","Вечер"]},
+      {id:12, name:"Нижний парк Воронцовского дворца", coords:[44.4183,34.0547], href:"#pt12", tags:["Культура","Вечер"]},
+    ];
+
+    function tagColor(tag){
+      return {
+        "История":"var(--history)","Мемориал":"var(--memorial)","Стратегия":"var(--strategy)",
+        "Экономика":"var(--economy)","Культура":"var(--culture)","Природа":"var(--nature)","Вечер":"var(--evening)"
+      }[tag] || "var(--brand)";
+    }
+
+    // Карта в хедере
+    const map = L.map('map',{scrollWheelZoom:false}).setView([44.5,34.1], 10);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+
+    // Группа меток и автоподгон
+    const group = L.featureGroup().addTo(map);
+    points.forEach(p=>{
+      const marker=L.marker(p.coords).addTo(group);
+      const tagsHtml=p.tags.map(t=>`<span style="display:inline-block;margin-right:6px;color:#fff;background:${tagColor(t)};padding:2px 6px;border-radius:8px;font-size:11px">${t}</span>`).join("");
+      marker.bindPopup(`<b>${p.id}. ${p.name}</b><br/>${tagsHtml}<br/><a href='${p.href}'>Перейти к описанию</a>`);
+      marker.on('click',()=>{document.querySelector(p.href)?.scrollIntoView({behavior:'smooth'});});
+    });
+    map.fitBounds(group.getBounds().pad(0.2));
+
+    // Вторая карта на секции
+    const map2 = L.map('map2',{scrollWheelZoom:false}).setView([44.5,34.1], 10);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map2);
+    const group2=L.featureGroup().addTo(map2);
+    points.forEach(p=>{
+      const m=L.marker(p.coords).addTo(group2);
+      m.bindPopup(`<b>${p.id}. ${p.name}</b><br/><a href='${p.href}'>К описанию</a>`);
+      m.on('click',()=>{document.querySelector(p.href)?.scrollIntoView({behavior:'smooth'});});
+    });
+    map2.fitBounds(group2.getBounds().pad(0.2));
+  </script>
+</body>
+</html>
